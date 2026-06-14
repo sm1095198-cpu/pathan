@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel – Pathan Milk Centre</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f4f8; min-height: 100vh; }
+    .wrap { max-width: 420px; margin: 0 auto; min-height: 100vh; }
+
+    /* LOGIN */
+    .login-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+    .login-box { background:#fff; border-radius:16px; padding:28px 24px; width:100%; box-shadow:0 4px 24px rgba(0,0,0,.08); }
+    .login-logo { text-align:center; margin-bottom:20px; }
+    .login-logo .icon { font-size:40px; }
+    .login-logo h2 { font-size:18px; font-weight:600; color:#1a2332; margin-top:8px; }
+    .login-logo p { font-size:12px; color:#6b7280; margin-top:2px; }
+    .form-group { margin-bottom:14px; }
+    .form-group label { font-size:12px; font-weight:600; color:#6b7280; text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:6px; }
+    .form-group input { width:100%; border:1.5px solid #e2eaf3; border-radius:10px; padding:11px 14px; font-size:14px; color:#1a2332; outline:none; }
+    .form-group input:focus { border-color:#0077cc; }
+    .login-btn { width:100%; background:#0077cc; color:#fff; border:none; border-radius:10px; padding:13px; font-size:15px; font-weight:600; cursor:pointer; margin-top:4px; }
+    .login-error { font-size:12px; color:#dc2626; text-align:center; margin-top:10px; display:none; }
+    .login-error.show { display:block; }
+
+    /* PANEL */
+    .admin-panel { display:none; }
+    .admin-panel.visible { display:block; }
+    .admin-topbar { background:linear-gradient(120deg,#0055aa,#0099ff); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+    .admin-topbar h1 { font-size:16px; font-weight:600; color:#fff; }
+    .admin-topbar p { font-size:11px; color:rgba(255,255,255,.75); margin-top:2px; }
+    .logout-btn { background:rgba(255,255,255,.2); color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; cursor:pointer; }
+    .admin-body { padding:16px 12px; }
+    .status-bar { background:#fff; border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; gap:10px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:#22c55e; animation:blink 1.2s infinite; }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .status-bar span { font-size:13px; color:#4b5563; }
+    .status-bar strong { color:#1a2332; }
+    .section-title { font-size:11px; font-weight:600; color:#6b7280; text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px; padding-left:2px; }
+    .product-list { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+    .product-row { background:#fff; border-radius:12px; padding:13px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 4px rgba(0,0,0,.06); border-left:3px solid #22c55e; transition:border-color .2s; }
+    .product-row.out { border-left-color:#ef4444; }
+    .prod-info .emoji { font-size:18px; }
+    .prod-info .name { font-size:14px; font-weight:600; color:#1a2332; margin-top:2px; }
+    .prod-info .rate { font-size:12px; color:#6b7280; }
+    .toggle-wrap { display:flex; align-items:center; gap:8px; }
+    .toggle-label { font-size:12px; font-weight:600; color:#22c55e; min-width:80px; text-align:right; }
+    .toggle-label.out { color:#ef4444; }
+    .toggle { position:relative; width:44px; height:24px; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; cursor:pointer; inset:0; background:#e2eaf3; border-radius:24px; transition:.3s; }
+    .slider:before { content:''; position:absolute; width:18px; height:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+    input:checked + .slider { background:#22c55e; }
+    input:checked + .slider:before { transform:translateX(20px); }
+    .save-btn { width:100%; background:#25D366; color:#fff; border:none; border-radius:12px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(37,211,102,.3); }
+    .saved-msg { text-align:center; font-size:13px; color:#22c55e; font-weight:600; margin-top:10px; display:none; }
+    .saved-msg.show { display:block; }
+    .view-site { display:block; text-align:center; margin-top:12px; font-size:13px; color:#0077cc; text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="icon">🔐</div>
+        <h2>Admin Login</h2>
+        <p>Pathan Milk Centre — Staff Only</p>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="usernameInput" placeholder="username daalo"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="passwordInput" placeholder="password daalo"/>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Login Karo</button>
+      <p class="login-error" id="loginError">❌ Galat username ya password!</p>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-topbar">
+      <div>
+        <h1>🛠 Stock Admin Panel</h1>
+        <p>Pathan Milk Centre</p>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+    <div class="admin-body">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>Last updated: <strong id="lastUpdated">—</strong></span>
+      </div>
+      <div class="section-title">Stock Toggle Karo</div>
+      <div class="product-list" id="productList">
+        <div style="text-align:center;padding:20px;color:#6b7280;font-size:13px;">Load ho raha hai... ⏳</div>
+      </div>
+      <button class="save-btn" onclick="saveStock()">💾 Save &amp; Update Website</button>
+      <p class="saved-msg" id="savedMsg">✅ Website pe stock update ho gaya!</p>
+      <a class="view-site" href="index.html" target="_blank">🌐 Website Dekho →</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBo3zNt676_rI-DoQpr-Kigws0XsqiAhW8",
+    authDomain: "pathan-milk-centre.firebaseapp.com",
+    databaseURL: "https://pathan-milk-centre-default-rtdb.firebaseio.com",
+    projectId: "pathan-milk-centre",
+    storageBucket: "pathan-milk-centre.firebasestorage.app",
+    messagingSenderId: "361078133514",
+    appId: "1:361078133514:web:d9a92514ad58cc135de0f3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const ADMIN_USER = 'yaser';
+  const ADMIN_PASS = 'pathan123';
+
+  const productsMeta = [
+    { key:'Doodh',      emoji:'🥛', name:'Doodh',      rate:'₹40–₹70/L' },
+    { key:'Dahi',       emoji:'🍶', name:'Dahi',        rate:'₹40/kg' },
+    { key:'ChakkaDahi', emoji:'🥣', name:'Chakka Dahi', rate:'₹60/kg' },
+    { key:'Khawa',      emoji:'🍯', name:'Khawa',       rate:'₹300/kg' },
+    { key:'Ghee',       emoji:'🧈', name:'Ghee',        rate:'₹640/kg' },
+    { key:'Paneer',     emoji:'🧀', name:'Paneer',      rate:'Rate puchho' },
+  ];
+
+  let stockData = {};
+
+  window.doLogin = function() {
+    const u = document.getElementById('usernameInput').value.trim();
+    const p = document.getElementById('passwordInput').value.trim();
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminPanel').classList.add('visible');
+      loadStock();
+    } else {
+      document.getElementById('loginError').classList.add('show');
+    }
+  };
+
+  document.getElementById('passwordInput').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+  window.doLogout = function() {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('adminPanel').classList.remove('visible');
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginError').classList.remove('show');
+  };
+
+  function loadStock() {
+    onValue(ref(db, 'stock'), (snapshot) => {
+      const data = snapshot.val() || {};
+      stockData = {};
+      productsMeta.forEach(p => { stockData[p.key] = data[p.key] !== false; });
+      renderProducts();
+      const now = new Date();
+      document.getElementById('lastUpdated').textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+    });
+  }
+
+  function renderProducts() {
+    const list = document.getElementById('productList');
+    list.innerHTML = productsMeta.map(p => `
+      <div class="product-row ${stockData[p.key] ? '' : 'out'}" id="row-${p.key}">
+        <div class="prod-info">
+          <div class="emoji">${p.emoji}</div>
+          <div class="name">${p.name}</div>
+          <div class="rate">${p.rate}</div>
+        </div>
+        <div class="toggle-wrap">
+          <span class="toggle-label ${stockData[p.key] ? '' : 'out'}" id="lbl-${p.key}">${stockData[p.key] ? 'Available' : 'Out of Stock'}</span>
+          <label class="toggle">
+            <input type="checkbox" ${stockData[p.key] ? 'checked' : ''} onchange="toggleProduct('${p.key}', this.checked)"/>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.toggleProduct = function(key, checked) {
+    stockData[key] = checked;
+    const row = document.getElementById('row-' + key);
+    const lbl = document.getElementById('lbl-' + key);
+    if (checked) { row.classList.remove('out'); lbl.classList.remove('out'); lbl.textContent = 'Available'; }
+    else { row.classList.add('out'); lbl.classList.add('out'); lbl.textContent = 'Out of Stock'; }
+  };
+
+  window.saveStock = function() {
+    set(ref(db, 'stock'), stockData).then(() => {
+      const now = new Date();
+      document.getElementById('lastUpdated').textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+      const msg = document.getElementById('savedMsg');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 3000);
+    });
+  };
+</script>
+</body>
+</html>
